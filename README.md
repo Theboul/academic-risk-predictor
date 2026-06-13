@@ -1,155 +1,197 @@
-# Sistema Predictivo de Riesgo Académico Estudiantil
+# 🎓 Sistema Predictivo de Riesgo Académico Estudiantil
 
-Este proyecto forma parte del desarrollo de investigación: **"Impacto del uso de la Inteligencia Artificial en el rendimiento académico basado en variables de desempeño estudiantil"**.
+> Proyecto de Ciencia de Datos e Investigación:
+> **"Impacto del uso de la Inteligencia Artificial en el rendimiento académico basado en variables de desempeño estudiantil"**
 
-El objetivo principal es implementar un sistema de analítica educativa y aprendizaje supervisado para predecir si un estudiante se encuentra en **riesgo académico** de reprobar una asignatura, basándose en registros históricos del año 2017.
+El objetivo principal es implementar un sistema de analítica educativa con aprendizaje supervisado para **predecir el riesgo de reprobación** de un estudiante en una asignatura específica, basándose en registros históricos de 2017, y analizar de forma descriptiva y complementaria los hábitos de uso de IA reportados por estudiantes actuales.
+
+---
+
+## 📚 Índice de Documentación
+
+| Documento | Descripción |
+|---|---|
+| [reports/resumen_ejecutivo.md](reports/resumen_ejecutivo.md) | Resumen de hallazgos, métricas principales y recomendaciones |
+| [reports/informe_evaluacion_modelos.md](reports/informe_evaluacion_modelos.md) | Evaluación técnica detallada: métricas, matrices, importancia de variables |
+| [reports/reporte_validacion_tecnica_completo.md](reports/reporte_validacion_tecnica_completo.md) | Validación completa: dataset, leakage, modelos base vs alternativo, encuesta |
+| [README.md](README.md) | Este archivo: estructura, variables, instrucciones de ejecución |
 
 ---
 
 ## 📂 Estructura del Proyecto
 
-El repositorio está organizado bajo una arquitectura modular y limpia para facilitar la reproducibilidad y el mantenimiento:
+El repositorio sigue una **arquitectura limpia (Clean Architecture)** organizada en capas:
 
 ```text
-modelo_riesgo_academico/
+modelo-predictivo/
 │
 ├── data/
 │   ├── raw/
-│   │   ├── dataset_academico_2017.csv      # Dataset académico original (histórico 2017)
-│   │   └── dataset_encuesta_ia.csv          # Respuestas de encuesta sobre uso de IA
+│   │   ├── dataset_2017.csv                     # Dataset académico histórico (registros estudiante-materia)
+│   │   └── dataset_encuesta_ia_modelo.csv        # Respuestas de encuesta sobre hábitos y uso de IA
 │   │
-│   ├── processed/
-│   │   ├── dataset_academico_modelo.csv     # Dataset académico listo para entrenamiento
-│   │   └── dataset_encuesta_limpio.csv      # Encuesta depurada y codificada
+│   └── processed/
+│       ├── dataset_academico_completo_limpio.csv  # Dataset académico limpio (sin filtros de modelo)
+│       ├── dataset_academico_modelo.csv           # Dataset listo para entrenamiento (variables seleccionadas)
+│       └── dataset_encuesta_ia_modelo.csv         # Encuesta depurada y codificada para análisis
 │
 ├── models/
-│   ├── pipeline_logistic_regression.pkl     # Tubería entrenada (Regresión Logística - Base)
-│   ├── pipeline_decision_tree.pkl           # Tubería entrenada (Árbol de Decisión - Explicativo)
-│   └── pipeline_random_forest.pkl           # Tubería entrenada (Random Forest - Principal)
+│   ├── modelo_logistic_regression.pkl            # Pipeline Regresión Logística (base, con repitencia)
+│   ├── modelo_decision_tree.pkl                  # Pipeline Árbol de Decisión (base, con repitencia) ← Ganador
+│   ├── modelo_random_forest.pkl                  # Pipeline Random Forest (base, con repitencia)
+│   ├── modelo_logistic_regression_alt.pkl        # Pipeline LR alternativo (sin repite_materia_binaria)
+│   ├── modelo_decision_tree_alt.pkl              # Pipeline DT alternativo (sin repite_materia_binaria)
+│   ├── modelo_random_forest_alt.pkl              # Pipeline RF alternativo (sin repite_materia_binaria)
+│   ├── modelo_final.pkl                          # Copia del modelo ganador seleccionado
+│   └── metadata_modelo.json                      # Metadatos del modelo final (nombre, métricas, fecha)
 │
 ├── reports/
-│   ├── metricas_modelos.csv                 # Tabla comparativa de métricas de prueba
-│   ├── resumen_modelo.txt                   # Informe técnico detallado de resultados
-│   └── figures/                             # Gráficos y análisis visuales generados
+│   ├── figures/                                  # Gráficos generados automáticamente por el pipeline
+│   ├── metricas_modelos.csv                      # Tabla comparativa de métricas (6 modelos)
+│   ├── reglas_decision_tree.txt                  # Reglas del árbol de decisión exportadas en texto
+│   ├── resumen_ejecutivo.md                      # ← Resumen para presentación y defensa
+│   ├── informe_evaluacion_modelos.md             # ← Evaluación técnica detallada
+│   └── reporte_validacion_tecnica_completo.md    # ← Validación metodológica completa
+│
+├── scripts/
+│   ├── run_full_pipeline.py                      # Ejecuta el pipeline completo (pasos 1 al 4)
+│   ├── run_prepare_academic.py                   # Solo preprocesamiento del dataset académico
+│   ├── run_prepare_survey.py                     # Solo preprocesamiento de la encuesta
+│   ├── run_train_models.py                       # Solo entrenamiento de modelos
+│   ├── run_evaluate_models.py                    # Solo evaluación de modelos
+│   └── run_generate_reports.py                   # Solo generación de gráficos y reportes
 │
 ├── src/
-│   ├── config.py                            # Rutas centralizadas y constantes globales
-│   ├── generar_datos_sinteticos.py          # [Utilidad] Generador de datos simulados realistas
-│   ├── preparar_datos.py                    # Validación y limpieza del dataset académico
-│   ├── entrenar_modelo.py                   # Ajuste y serialización de modelos con Pipelines
-│   ├── evaluar_modelo.py                    # Cálculo de métricas e informe de performance
-│   ├── graficos.py                          # Generación automática de gráficos requeridos
-│   ├── predecir.py                          # Función de inferencia con reglas de recomendación
-│   └── procesar_encuesta.py                 # Limpieza, codificación y graficado de la encuesta
+│   ├── domain/
+│   │   └── rules/academic_risk_rules.py          # Reglas de negocio: umbral de riesgo (nota < 51)
+│   │
+│   ├── application/
+│   │   ├── use_cases/                            # Casos de uso orquestadores
+│   │   │   ├── prepare_academic_dataset.py       # Limpieza y construcción del target
+│   │   │   ├── prepare_survey_dataset.py         # Procesamiento y perfilado de la encuesta
+│   │   │   ├── train_models.py                   # Entrenamiento de los 6 modelos (base + alternativo)
+│   │   │   ├── evaluate_models.py                # Cálculo de métricas y exportación a CSV
+│   │   │   ├── select_best_model.py              # Selección automática por Recall máximo
+│   │   │   ├── generate_reports.py               # Orquestador de gráficos e informes
+│   │   │   └── predict_academic_risk.py          # Inferencia individual y recomendaciones
+│   │   │
+│   │   └── services/
+│   │       ├── chart_service.py                  # Generación de los 14 gráficos del sistema
+│   │       ├── model_training_service.py         # Pipeline de preprocesamiento + clasificador
+│   │       └── model_explanation_service.py      # Importancia de variables agrupada
+│   │
+│   ├── infrastructure/
+│   │   ├── config/settings.py                    # Rutas centralizadas y constantes globales
+│   │   ├── repositories/                         # Acceso a datos (CSV, modelos .pkl)
+│   │   └── ml/pipelines.py                       # Construcción de pipelines sklearn
+│   │
+│   └── presentation/
+│       └── streamlit_app/
+│           ├── layout.py                         # Sidebar, navegación y estructura principal
+│           ├── components/                       # Componentes reutilizables (header, charts, tables)
+│           └── views/
+│               ├── home_view.py                  # Inicio: contexto del proyecto y métricas dinámicas
+│               ├── academic_data_view.py         # EDA del dataset académico 2017
+│               ├── survey_analysis_view.py       # Análisis descriptivo de la encuesta de IA
+│               ├── methodology_view.py           # Descripción metodológica del sistema
+│               ├── model_training_view.py        # Interfaz de entrenamiento desde la app
+│               ├── model_evaluation_view.py      # Comparativa de modelos y diagnóstico
+│               ├── prediction_view.py            # Simulador de estimación individual de riesgo
+│               └── reports_view.py              # Acceso a reportes generados
 │
-├── app.py                                   # Aplicación interactiva en Streamlit
-├── requirements.txt                         # Dependencias requeridas del sistema
-└── README.md                                # Documentación general (este archivo)
+├── app.py                                        # Punto de entrada de la aplicación Streamlit
+├── requirements.txt                              # Dependencias del proyecto
+└── README.md                                     # Este archivo
 ```
 
 ---
 
-## 📊 Especificación del Modelo de Machine Learning
+## 📊 Especificación del Modelo
 
-### 1. Variables del Sistema
+### Variable Objetivo
 
-*   **Variable Objetivo (`riesgo_academico`)**: Clasificación binaria calculada directamente desde la calificación final:
-    *   `1 (Riesgo Alto)`: Si `nota_final` < 51 (Reprobado)
-    *   `0 (Riesgo Bajo)`: Si `nota_final` >= 51 (Aprobado)
-*   **Variables Predictoras**:
-    *   `carrera_alumno` (Categoría)
-    *   `codigo_materia` (Categoría)
-    *   `nivel_materia` (Numérica - Semestre)
-    *   `repite_materia` (Binaria)
-    *   `ppa` (Numérica - Promedio Ponderado Acumulado)
-    *   `ppac` (Numérica - Promedio acumulado de avance académico)
+`riesgo_academico` — clasificación binaria calculada desde la calificación final:
 
-### 2. Modelos de IA Evaluados
+| Valor | Condición | Significado |
+|---|---|---|
+| `1` | `nota_final < 51` | En riesgo académico (reprobado) |
+| `0` | `nota_final >= 51` | Sin riesgo académico (aprobado) |
 
-1.  **Regresión Logística (Logistic Regression)**: Utilizada como modelo base de referencia para comparaciones lineales.
-2.  **Árbol de Decisión (Decision Tree Classifier)**: Utilizado con fines explicativos (`max_depth=5`) para facilitar la interpretación visual de reglas de negocio simples.
-3.  **Random Forest Classifier**: Modelo principal para producción (`n_estimators=200`). Se seleccionó por su alta robustez frente al sobreajuste y su habilidad de capturar complejas relaciones no lineales entre las calificaciones y las variables de rendimiento.
+### Variables Predictoras
+
+| Variable | Tipo | Descripción |
+|---|---|---|
+| `carrera_alumno` | Categórica | Carrera del alumno |
+| `codigo_materia` | Categórica | Código identificador de la asignatura |
+| `nivel_materia` | Numérica (ordinal) | Semestre al que pertenece la materia (1–9) |
+| `repite_materia_binaria` | Binaria | 1 = repitente, 0 = primera cursada |
+| `ppa` | Numérica continua | Promedio Ponderado Acumulado del alumno |
+| `ppac` | Numérica continua | Promedio de Avance Académico (PPAC) |
+
+> [!WARNING]
+> `repite_materia_binaria` concentra el **91.49%** del peso predictivo en el modelo ganador, como consecuencia de una asimetría estructural del dataset histórico 2017: ningún registro de primera cursada presenta reprobación. Esta dominancia debe tenerse en cuenta al interpretar las predicciones.
+
+### Modelos Evaluados
+
+Se entrenaron y evaluaron **6 modelos** en total (3 algoritmos × 2 configuraciones):
+
+| Configuración | Algoritmos |
+|---|---|
+| **Base** (con `repite_materia_binaria`) | Regresión Logística, Árbol de Decisión ✅, Random Forest |
+| **Alternativo** (sin `repite_materia_binaria`) | Regresión Logística, Árbol de Decisión, Random Forest |
+
+**Modelo ganador**: **Decision Tree (Base)** — seleccionado por maximizar el Recall de la clase Riesgo (**99.51%**) con solo 6 falsos negativos en el conjunto de prueba.
 
 ---
 
 ## 🛠️ Instrucciones de Ejecución
 
-Para iniciar y ejecutar de forma completa el sistema predictivo en su computadora, siga estos pasos:
-
-### 1. Clonar o acceder al Workspace y configurar el Entorno Virtual
-Abra su terminal (PowerShell o CMD en Windows) en la raíz del proyecto y cree un entorno virtual para aislar las dependencias:
+### 1. Crear y activar el entorno virtual
 
 ```powershell
-# Crear entorno virtual (.venv)
 py -m venv .venv
-
-# Activar el entorno virtual
 .venv\Scripts\activate
 ```
 
-### 2. Instalar las Dependencias
-Instale los paquetes de Python necesarios especificados en `requirements.txt`:
+### 2. Instalar dependencias
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### 3. Generar Datos Sintéticos (Opcional - Para Pruebas Iniciales)
-Si su workspace está vacío o desea probar el sistema de inmediato con datos simulados altamente realistas, ejecute el generador:
+### 3. Ejecutar el pipeline completo
+
+El script orquestador ejecuta los 4 pasos en secuencia (preparación académica → encuesta → entrenamiento → evaluación y reportes):
 
 ```powershell
-python src/generar_datos_sinteticos.py
+python scripts/run_full_pipeline.py
 ```
 
-### 4. Ejecutar el Procesamiento y Preparación de Datos
-Este script cargará el archivo `dataset_academico_2017.csv` desde `data/raw/`, validará tipos, rangos y guardará el dataset de modelamiento:
+O ejecutar cada paso por separado:
 
 ```powershell
-python src/preparar_datos.py
+python scripts/run_prepare_academic.py    # Paso 1: Preprocesar dataset académico
+python scripts/run_prepare_survey.py      # Paso 2: Preprocesar encuesta de IA
+python scripts/run_train_models.py        # Paso 3: Entrenar los 6 modelos
+python scripts/run_generate_reports.py   # Paso 4: Generar gráficos e informes
 ```
 
-### 5. Procesar la Encuesta de Uso de IA
-Este script depurará de forma separada las respuestas de hábitos de estudio y frecuencia de uso de Inteligencia Artificial:
-
-```powershell
-python src/procesar_encuesta.py
-```
-
-### 6. Entrenar los Modelos
-Ajustará el preprocesamiento (`ColumnTransformer` con imputación por mediana para numéricas, e imputación constante + `OneHotEncoder` para categóricas) y entrenará los tres algoritmos:
-
-```powershell
-python src/entrenar_modelo.py
-```
-
-### 7. Evaluar Desempeño
-Calcula las matrices de confusión, reportes de clasificación y genera la tabla de métricas y el archivo descriptivo:
-
-```powershell
-python src/evaluar_modelo.py
-```
-
-### 8. Generar los Gráficos del Informe
-Produce automáticamente las 10 visualizaciones mínimas solicitadas (distribuciones, correlaciones, importancias y matrices de confusión) en `reports/figures/`:
-
-```powershell
-python src/graficos.py
-```
-
-### 9. Lanzar la Aplicación Streamlit
-Inicie la interfaz gráfica interactiva en su navegador local:
+### 4. Iniciar la aplicación Streamlit
 
 ```powershell
 streamlit run app.py
 ```
 
+La aplicación estará disponible en: `http://localhost:8501`
+
 ---
 
-## ⚠️ Advertencias Metodológicas Cruciales
+## ⚠️ Advertencias Metodológicas
 
 > [!WARNING]
-> 1. **Prevención de Fuga de Información**: La calificación final (`nota_final`) del estudiante se utiliza **exclusivamente** para construir el target binario `riesgo_academico`. Luego de esto, se remueve completamente del conjunto de entrenamiento. Introducir `nota_final` en los predictores anularía la utilidad práctica del modelo ya que la calificación final no está disponible al inicio del periodo lectivo.
-> 2. **Exclusión de Identificadores**: El identificador de alumno (`id_estudiante`) se omite de los predictores del modelo, dado que es una clave arbitraria que no aporta valor predictivo generalizable y causaría sobreajuste en el modelo.
-> 3. **Separación de Encuesta e Histórico**: El dataset de la encuesta de uso de IA se analiza de forma descriptiva complementaria y se almacena por separado. Mezclar ambos datasets de forma directa en el entrenamiento del modelo principal sesgaría los resultados debido a la marcada diferencia en el tamaño muestral e histórico.
-> 4. **No Causalidad**: El modelo identifica correlaciones y patrones empíricos fuertes asociados con el riesgo académico (por ejemplo, el efecto acumulativo de cursar una materia en condición de repitencia). No debe interpretarse en ningún caso como un demostrador de causalidad directa (es decir, el uso de IA no causa por sí mismo una baja o alza en la calificación sin mediar otras variables del entorno).
-> 5. **Temporalidad de la Información**: La encuesta sobre hábitos de uso de IA refleja un contexto tecnológico contemporáneo (2026/actualidad), mientras que el dataset de rendimiento es histórico (2017), por lo que las conclusiones derivadas de ambos deben interpretarse dentro de sus marcos temporales respectivos.
+> 1. **Fuga de Información (Data Leakage)**: `nota_final` se usa exclusivamente para construir el target `riesgo_academico` y luego se elimina del conjunto de entrenamiento `X`. Incluirla en los predictores inflaría artificialmente las métricas al 100%.
+> 2. **Aislamiento de `id_estudiante`**: Se usa únicamente como variable de agrupación en `GroupShuffleSplit` y `GroupKFold` para evitar que registros del mismo alumno aparezcan en entrenamiento y prueba simultáneamente.
+> 3. **Separación de Datasets**: El dataset de encuesta de IA y el dataset académico histórico se procesan y analizan de forma completamente independiente. No se mezclan en el entrenamiento del modelo principal.
+> 4. **No Causalidad**: El modelo identifica asociaciones estadísticas y patrones empíricos. No debe interpretarse como demostración de relaciones causales directas entre las variables y el riesgo académico.
+> 5. **Temporalidad**: La encuesta refleja hábitos actuales (2025–2026), mientras que el dataset de rendimiento es histórico (2017). Las conclusiones cruzadas entre ambos deben enmarcarse en sus contextos temporales respectivos.
+> 6. **Carácter del Simulador**: El módulo de estimación individual funciona como un simulador orientativo basado en datos históricos. No constituye un sistema institucional en tiempo real ni reemplaza el juicio académico docente.

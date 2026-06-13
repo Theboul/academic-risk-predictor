@@ -318,3 +318,62 @@ class ChartService:
         plt.ylabel("Cantidad de Materias Reprobadas")
         plt.xticks([0, 1], ["Sin Riesgo", "En Riesgo"])
         self._guardar_y_cerrar("encuesta_reprobadas_vs_riesgo.png")
+
+        # 11. Heatmap de Correlaciones (Spearman)
+        plt.figure(figsize=(9, 7))
+        columnas_corr = [
+            "frecuencia_uso_ia", "dependencia_ia", "asistencia", 
+            "motivacion", "horas_estudio_semana", "promedio_actual", "materias_reprobadas"
+        ]
+        df_corr = df[columnas_corr].rename(columns={
+            "frecuencia_uso_ia": "Frecuencia IA",
+            "dependencia_ia": "Dependencia IA",
+            "asistencia": "Asistencia",
+            "motivacion": "Motivación",
+            "horas_estudio_semana": "Horas Estudio/Sem",
+            "promedio_actual": "PPA Declarado",
+            "materias_reprobadas": "Materias Reprobadas"
+        })
+        corr_matrix = df_corr.corr(method="spearman")
+        sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", vmin=-1, vmax=1, fmt=".2f",
+                    cbar=True, annot_kws={"size": 10, "weight": "bold"})
+        plt.title("Matriz de Correlación de Spearman (Datos de Encuesta)", fontweight="bold", pad=15)
+        self._guardar_y_cerrar("encuesta_matriz_correlacion.png")
+
+        # 12. Perfil de Uso de IA
+        plt.figure(figsize=(8, 5))
+        orden_perfil = ["Uso Bajo", "Uso Moderado Autónomo", "Uso Moderado Dependiente", "Uso Alto Autónomo", "Uso Alto Dependiente"]
+        perfil_counts = df["perfil_uso_ia"].value_counts().reindex(orden_perfil, fill_value=0)
+        ax = sns.barplot(x=perfil_counts.index, y=perfil_counts.values, palette="viridis", hue=perfil_counts.index, legend=False)
+        plt.title("Distribución de Perfiles Descriptivos de Uso de IA", fontweight="bold", pad=15)
+        plt.xlabel("Perfil de Uso de IA")
+        plt.ylabel("Cantidad de Estudiantes")
+        plt.xticks(rotation=15)
+        for p in ax.patches:
+            height = p.get_height()
+            ax.annotate(f"{int(height)}", (p.get_x() + p.get_width() / 2., height + 0.5),
+                        ha="center", va="bottom", fontsize=9, fontweight="bold")
+        self._guardar_y_cerrar("encuesta_perfil_uso_ia.png")
+
+        # 13. Frecuencia de IA vs Horas de estudio semanal
+        plt.figure(figsize=(8, 5))
+        sns.boxplot(data=df, x="frecuencia_uso_ia_desc", y="horas_estudio_semana", order=orden_frec, palette="GnBu", hue="frecuencia_uso_ia_desc", legend=False)
+        plt.title("Horas de Estudio Semanales según Frecuencia de Uso de IA", fontweight="bold", pad=15)
+        plt.xlabel("Frecuencia de Uso de IA")
+        plt.ylabel("Horas de Estudio Semanales")
+        self._guardar_y_cerrar("encuesta_ia_vs_horas_estudio.png")
+
+        # 14. Frecuencia de IA vs Grado de dependencia tecnológica
+        fig, ax = plt.subplots(figsize=(9, 5))
+        df_ct = pd.crosstab(df["frecuencia_uso_ia_desc"], df["dependencia_ia_desc"], normalize="index") * 100
+        df_ct = df_ct.reindex(orden_frec)
+        # Asegurar orden de columnas
+        df_ct = df_ct.reindex(columns=orden_dep, fill_value=0)
+        df_ct.plot(kind="bar", stacked=True, ax=ax, colormap="plasma")
+        plt.title("Nivel de Dependencia Tecnológica según Frecuencia de Uso de IA", fontweight="bold", pad=15)
+        plt.xlabel("Frecuencia de Uso de IA")
+        plt.ylabel("Porcentaje de Estudiantes (%)")
+        plt.legend(title="Dependencia de IA", loc="upper left", bbox_to_anchor=(1, 1))
+        plt.tight_layout()
+        self._guardar_y_cerrar("encuesta_ia_vs_dependencia.png")
+

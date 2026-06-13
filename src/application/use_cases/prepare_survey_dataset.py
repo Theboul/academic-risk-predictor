@@ -46,6 +46,26 @@ class PrepareSurveyDataset:
             1: "Muy Baja (<50%)", 2: "Baja (50-70%)", 3: "Media (70-85%)", 4: "Alta (>85%)"
         })
         
+        # Crear perfiles de uso de IA (Descriptivos, sin implicar causalidad)
+        def categorizar_perfil(row):
+            frec = int(row["frecuencia_uso_ia"])
+            dep = int(row["dependencia_ia"])
+            if frec <= 1:
+                return "Uso Bajo"
+            elif frec == 2:
+                if dep <= 1:
+                    return "Uso Moderado Autónomo"
+                else:
+                    return "Uso Moderado Dependiente"
+            else: # frec >= 3
+                if dep <= 1:
+                    return "Uso Alto Autónomo"
+                else:
+                    return "Uso Alto Dependiente"
+                    
+        df["perfil_uso_ia"] = df.apply(categorizar_perfil, axis=1)
+        
         # Guardar dataset procesado
         self.repository.guardar_modelo_dataset(df)
         print("Procesamiento de encuesta completado de forma limpia.")
+

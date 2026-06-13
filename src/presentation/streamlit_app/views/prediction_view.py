@@ -30,29 +30,47 @@ def obtener_metadatos_carreras_materias():
     }
     return fallback_carreras, fallback_materias
 
+def obtener_importancia_repitencia_dinamica():
+    try:
+        from src.infrastructure.repositories.model_repository import ModelRepository
+        from src.application.services.model_explanation_service import ModelExplanationService
+        repo = ModelRepository()
+        pipeline = repo.cargar_modelo_final()
+        explanation_service = ModelExplanationService()
+        df_grouped = explanation_service.obtener_importancia_variables_agrupada(pipeline)
+        repite_row = df_grouped[df_grouped["Variable"] == "repite_materia_binaria"]
+        if not repite_row.empty:
+            return float(repite_row["Importancia"].values[0])
+    except Exception:
+        pass
+    return 0.9149 # fallback
+
 def render_custom_alert(alerta: str, titulo: str, mensaje: str):
     if alerta == "Alto":
         clase = "alert-alto"
-        icono = "🔴"
+        icono = '<i class="bi bi-exclamation-triangle-fill" style="font-size: 1.3rem; vertical-align: middle;"></i>'
     elif alerta == "Medio":
         clase = "alert-medio"
-        icono = "🟡"
+        icono = '<i class="bi bi-exclamation-circle-fill" style="font-size: 1.3rem; vertical-align: middle;"></i>'
     else:
         clase = "alert-bajo"
-        icono = "🟢"
+        icono = '<i class="bi bi-check-circle-fill" style="font-size: 1.3rem; vertical-align: middle;"></i>'
         
     st.markdown(f"""
     <div class="alert-card {clase}">
-        <div class="alert-title">{icono} {titulo}</div>
-        <div class="alert-body">{mensaje}</div>
+        <div class="alert-title" style="display: flex; align-items: center; gap: 8px;">
+            {icono}
+            <span>{titulo}</span>
+        </div>
+        <div class="alert-body" style="margin-top: 8px;">{mensaje}</div>
     </div>
     """, unsafe_allow_html=True)
 
 def render_custom_rec(rec: str):
     st.markdown(f"""
-    <div class="rec-box">
-        <span style="font-size: 16px;">📌</span>
-        <div>{rec}</div>
+    <div class="rec-box" style="display: flex; align-items: flex-start; gap: 10px; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff; margin-top: 10px;">
+        <i class="bi bi-pin-angle-fill" style="color: #3b82f6; font-size: 1.1rem; margin-top: 2px;"></i>
+        <div style="font-size: 14.5px; color: #334155; line-height: 1.5;">{rec}</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -99,10 +117,7 @@ def render_prediction_view():
         .alert-title {
             font-size: 20px;
             font-weight: 700;
-            margin: 0 0 10px 0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            margin: 0;
         }
         .alert-body {
             font-size: 15px;
@@ -134,41 +149,36 @@ def render_prediction_view():
             border-right: 1px solid #bbf7d0;
             border-bottom: 1px solid #bbf7d0;
         }
-        
-        .rec-box {
-            background-color: #ffffff;
-            border-radius: 8px;
-            padding: 16px;
-            margin-top: 12px;
-            border: 1px solid #e9ecef;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #2d3748;
-        }
-        .rec-box:hover {
-            border-color: #cbd5e0;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
-        }
         </style>
     """, unsafe_allow_html=True)
 
     render_page_header(
-        "🔮 Estimación Individual de Riesgo Académico",
-        "Simulador predictivo basado en modelos históricos para evaluar el riesgo de reprobación a nivel estudiante-materia."
+        titulo="Estimación Individual de Riesgo Académico",
+        subtitulo="Simulador predictivo basado en modelos históricos para evaluar el riesgo de reprobación a nivel estudiante-materia.",
+        icon_class="bi-cpu-fill"
     )
     
-    st.info(
-        "💡 **Carácter del Módulo**: Esta pantalla funciona como un **estimador o simulador individual** y tiene un propósito "
-        "meramente **orientativo**. Las estimaciones se calculan empleando un modelo entrenado con datos históricos académicos. "
-        "**No existe una conexión en vivo ni integración en tiempo real** con bases de datos o sistemas de calificaciones institucionales. "
-        "La unidad de análisis sobre la cual se computa el riesgo es el **registro estudiante-materia** (la cursada de un estudiante en una asignatura específica)."
-    )
+    st.markdown(r"""
+    <div style='background-color: #EBF8FF; border-radius: 8px; padding: 18px; border-left: 5px solid #3182CE; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+        <div style='color: #2B6CB0; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 15px;'>
+            <i class="bi bi-info-circle-fill" style="font-size: 1.1rem;"></i>
+            <span>Carácter del Módulo</span>
+        </div>
+        <p style='margin: 0; font-size: 13.5px; color: #2D3748; line-height: 1.5;'>
+            Esta pantalla funciona como un <strong>estimador o simulador individual</strong> y tiene un propósito meramente <strong>orientativo</strong>. 
+            Las estimaciones se calculan empleando un modelo entrenado con datos históricos académicos. 
+            <strong>No existe una conexión en vivo ni integración en tiempo real</strong> con bases de datos o sistemas de calificaciones institucionales. 
+            La unidad de análisis sobre la cual se computa el riesgo es el <strong>registro estudiante-materia</strong> (la cursada de un estudiante en una asignatura específica).
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
     
-    st.markdown("### 🛠️ Configuración del Modelo de Simulación")
+    st.markdown("""
+    <h3 style='color: #1e3a8a; font-size: 1.3rem; margin-top: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;'>
+        <i class="bi bi-sliders" style="color: #3b82f6;"></i>
+        <span>Configuración del Modelo de Simulación</span>
+    </h3>
+    """, unsafe_allow_html=True)
     tipo_modelo = st.radio(
         "Seleccione el modelo de predicción a utilizar:",
         options=["base", "alt"],
@@ -177,17 +187,34 @@ def render_prediction_view():
     )
     
     if tipo_modelo == "base":
-        st.warning(
-            "⚠️ **Advertencia de Dominancia**: El modelo base histórico incluye la variable de repitencia previa (`repite_materia_binaria`), "
-            "la cual posee un **91.49%** del peso explicativo total en el árbol. Esto se debe a que en el dataset histórico de modelamiento, "
-            "los alumnos en primera cursada registraron un 100% de aprobación. Para simulaciones de estudiantes regulares sin repitencias "
-            "que deseen evaluar su vulnerabilidad según su avance general (PPA, PPAC), se recomienda emplear el **Modelo Alternativo**."
-        )
+        imp_repite = obtener_importancia_repitencia_dinamica()
+        st.markdown(f"""
+        <div style='background-color: #FFF9E6; border-radius: 8px; padding: 18px; border-left: 5px solid #FFC107; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+            <div style='color: #856404; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 15px;'>
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+                <span>Advertencia de Dominancia</span>
+            </div>
+            <p style='margin: 0; font-size: 13.5px; color: #664d03; line-height: 1.5;'>
+                El modelo base histórico incluye la variable de repitencia previa (<code>repite_materia_binaria</code>), 
+                la cual posee un <strong>{imp_repite:.2%}</strong> del peso explicativo total en el árbol. Esto se debe a que en el dataset histórico de modelamiento, 
+                los alumnos en primera cursada registraron un 100% de aprobación. Para simulaciones de estudiantes regulares sin repitencias 
+                que deseen evaluar su vulnerabilidad según su avance general (PPA, PPAC), se recomienda emplear el <strong>Modelo Alternativo</strong>.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.info(
-            "ℹ️ **Modelo Alternativo**: Este modelo ha sido entrenado excluyendo la variable de repitencia. Su recall general es menor, "
-            "pero basa su predicción en el promedio acumulado (PPA), promedio de avance (PPAC) y el nivel de la materia, evitando el sesgo dominante de repitencia."
-        )
+        st.markdown("""
+        <div style='background-color: #EBF8FF; border-radius: 8px; padding: 18px; border-left: 5px solid #3182CE; margin-bottom: 25px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);'>
+            <div style='color: #2B6CB0; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 15px;'>
+                <i class="bi bi-info-circle-fill" style="font-size: 1.1rem;"></i>
+                <span>Modelo Alternativo</span>
+            </div>
+            <p style='margin: 0; font-size: 13.5px; color: #2D3748; line-height: 1.5;'>
+                Este modelo ha sido entrenado excluyendo la variable de repitencia. Su recall general es menor, 
+                pero basa su predicción en el promedio acumulado (PPA), promedio de avance (PPAC) y el nivel de la materia, evitando el sesgo dominante de repitencia.
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
         
     carreras, materias_dict = obtener_metadatos_carreras_materias()
     
@@ -289,11 +316,27 @@ def render_prediction_view():
                 st.write("")
                 st.progress(prob)
                 
+                st.markdown(r"""
+                <p style='font-size: 11.5px; color: #64748b; line-height: 1.4; margin-top: 10px; margin-bottom: 5px;'>
+                    <i class="bi bi-info-circle-fill"></i> <em>Nota sobre los Niveles</em>: Los niveles de alerta (Bajo, Medio, Alto) se calculan como rangos a partir de la probabilidad 
+                    estimada por el modelo de clasificación binaria (Target original: reprobado/aprobado) y no corresponden a clases originales del dataset.
+                </p>
+                """, unsafe_allow_html=True)
+                
                 # Mostrar el modelo actual utilizado
-                st.caption(f"🤖 **Modelo Utilizado**: {modelo_usado}")
+                st.markdown(f"""
+                <p style='font-size: 11.5px; color: #475569; font-weight: 600; margin-bottom: 15px;'>
+                    <i class="bi bi-cpu" style="color: #3b82f6;"></i> Modelo Utilizado: {modelo_usado}
+                </p>
+                """, unsafe_allow_html=True)
                 
                 st.write("")
-                st.markdown("#### 📋 Recomendaciones Académicas de Intervención:")
+                st.markdown("""
+                <h4 style='color: #1e3a8a; font-size: 1.15rem; margin-top: 10px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;'>
+                    <i class="bi bi-clipboard2-check-fill" style="color: #3b82f6;"></i>
+                    <span>Recomendaciones Académicas de Intervención</span>
+                </h4>
+                """, unsafe_allow_html=True)
                 for r in recs:
                     render_custom_rec(r)
                     
@@ -301,5 +344,12 @@ def render_prediction_view():
                 st.error(f"Error al calcular la predicción: {e}")
                 st.info("Asegúrese de haber entrenado los modelos previamente desde la pestaña de 'Entrenamiento'.")
         else:
-            st.info("Complete el formulario a la izquierda y haga clic en **Estimar Riesgo Académico**.")
+            st.markdown(r"""
+            <div style='background-color: #EBF8FF; border-radius: 8px; padding: 18px; border-left: 5px solid #3182CE;'>
+                <p style='margin: 0; font-size: 14px; color: #2D3748; display: flex; align-items: center; gap: 8px;'>
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>Complete el formulario a la izquierda y haga clic en <strong>Estimar Riesgo Académico</strong>.</span>
+                </p>
+            </div>
+            """, unsafe_allow_html=True)
 

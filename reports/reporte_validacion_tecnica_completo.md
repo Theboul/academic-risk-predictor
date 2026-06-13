@@ -325,6 +325,15 @@ Las gráficas asociadas a la encuesta de uso de IA fueron auditadas para garanti
 - **Dataset de Origen**: `data/processed/dataset_encuesta_ia_modelo.csv` (110 registros). **No se mezcla con el dataset 2017.**
 - **Variable de Riesgo**: Se utiliza `riesgo_academico_encuesta_binario` (autodeclarado por el alumno en la encuesta), nunca el target histórico.
 
+> [!WARNING]
+> **Advertencia de Alcance y No Causalidad**:
+> Se hace constar que el instrumento de encuesta **no recopila datos** sobre herramientas específicas de Inteligencia Artificial (por ejemplo, ChatGPT o Gemini), finalidades de uso (como apoyo en tareas o resolución de dudas), hábitos de verificación crítica de respuestas, estrés académico, horas de sueño, ni percepciones cualitativas. El análisis se limita estrictamente a las variables disponibles de rendimiento autopercibido, asistencia declarada, motivación y dependencia tecnológica.
+> Asimismo, **el análisis descriptivo no evalúa el impacto causal de la IA**. Toda relación observada se expresa empleando un lenguaje meramente descriptivo (asociación, percepción, patrón observado) y no de causalidad directa o efectos deterministas.
+
+> [!TIP]
+> **Uso de Correlación de Spearman**:
+> Dado que el dataset de encuesta contiene variables predominantemente ordinales (asistencia, frecuencia de uso de IA, nivel de motivación, dependencia de IA) y numéricas discretas (materias reprobadas), se emplea la **correlación de Spearman** en lugar de la de Pearson para evaluar la fuerza y dirección de las asociaciones monótonas sin asumir linealidad.
+
 ### Evaluación y Ajustes en Gráficas de Encuesta
 1. **Frecuencia de uso de IA** (`encuesta_frecuencia_uso_ia.png`): Descriptivo. Ejes y títulos correctos.
 2. **Dependencia de IA** (`encuesta_distribucion_dependencia.png`): Descriptivo. Eje X renombrado a *"Dependencia de IA Estimada/Calculada"*.

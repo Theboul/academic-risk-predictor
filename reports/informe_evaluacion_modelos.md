@@ -67,8 +67,8 @@ Para evaluar la dependencia de los modelos sobre la condición de repitencia y a
 
 
 ### Interpretación del Impacto de la Repitencia
-- **Dependencia de la Variable**: Al eliminar `repite_materia_binaria`, los modelos experimentan una caída del desempeño general en el Recall de riesgo. El Árbol de Decisión pasa de un Recall del **99.51%** (con 6 falsos negativos) a un **61.34%** (con 469 falsos negativos).
-- **Importancia de la Comparación**: Esto demuestra que el modelo base depende fuertemente de la variable de repitencia como señal temprana, pero el modelo alternativo compensa apoyándose en variables académicas cuantitativas (`ppa` y `ppac`), que siguen siendo excelentes indicadores de riesgo acumulado.
+- **Dependencia de la Variable**: Al eliminar `repite_materia_binaria`, los modelos experimentan una caída significativa en el Recall de riesgo. El Árbol de Decisión pasa de un Recall del **99.51%** (con 6 falsos negativos) al **71.97%** (con 340 falsos negativos). En Random Forest la caída es del **96.29%** al **78.15%**.
+- **Importancia de la Comparación**: Esto demuestra que el modelo base depende fuertemente de la variable de repitencia como señal temprana. Sin embargo, el modelo alternativo sigue siendo útil: un Recall del **78.15%** en Random Forest sin repitencia confirma que las variables cuantitativas de avance (`ppa` y `ppac`) conservan poder predictivo relevante para perfiles de estudiantes sin historial de repitencia.
 
 ---
 
@@ -131,7 +131,7 @@ El modelo seleccionado como predictor final es **Decision Tree (Modelo Base)**.
 
 
 > [!NOTE]
-> Al agrupar las variables originales (sumando las categorías codificadas de `codigo_materia` y `carrera_alumno`), podemos ver que la **repite_materia_binaria** y el **codigo_materia** representan los factores dominantes en la predicción de riesgo, seguidos cercanamente por la información cuantitativa de avance (**ppac** y **ppa**).
+> Al agrupar las variables originales (sumando las categorías codificadas por One-Hot de `codigo_materia` y `carrera_alumno`), se confirma que **`repite_materia_binaria`** domina con el **91.49%** del peso total, seguida por **`ppac`** (7.51%) y el conjunto de materias específicas (`codigo_materia`, 0.97%). La variable `ppa` presenta una importancia de 0.00% en este modelo, lo que indica que el árbol no utilizó divisiones sobre ella dado que `ppac` ya cubre la información de avance acumulado.
 
 ---
 
@@ -160,7 +160,7 @@ weighted avg       0.90      0.89      0.89      2027
 **Matriz de Confusión (Prueba):**
 - Verdaderos Negativos (Sin Riesgo correctos - TN): 645
 - Falsos Positivos (Sin Riesgo erróneos - FP): 169
-- Falsos Negativos (Riesgo omitido - FN): 46  <-- ¡Falla Diagnóstica Crítica!
+- Falsos Negativos (Riesgo omitido - FN): 46  ← registros en riesgo no detectados
 - Verdaderos Positivos (Riesgo correctos - TP): 1167
 
 ---
@@ -188,7 +188,7 @@ weighted avg       0.91      0.90      0.89      2027
 **Matriz de Confusión (Prueba):**
 - Verdaderos Negativos (Sin Riesgo correctos - TN): 613
 - Falsos Positivos (Sin Riesgo erróneos - FP): 201
-- Falsos Negativos (Riesgo omitido - FN): 6  <-- ¡Falla Diagnóstica Crítica!
+- Falsos Negativos (Riesgo omitido - FN): 6  ← mínimo observado entre todos los modelos evaluados
 - Verdaderos Positivos (Riesgo correctos - TP): 1207
 
 ---
@@ -216,7 +216,7 @@ weighted avg       0.90      0.89      0.89      2027
 **Matriz de Confusión (Prueba):**
 - Verdaderos Negativos (Sin Riesgo correctos - TN): 645
 - Falsos Positivos (Sin Riesgo erróneos - FP): 169
-- Falsos Negativos (Riesgo omitido - FN): 45  <-- ¡Falla Diagnóstica Crítica!
+- Falsos Negativos (Riesgo omitido - FN): 45  ← registros en riesgo no detectados
 - Verdaderos Positivos (Riesgo correctos - TP): 1168
 
 ---

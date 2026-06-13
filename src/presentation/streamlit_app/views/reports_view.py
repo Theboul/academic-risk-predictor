@@ -5,8 +5,9 @@ from src.presentation.streamlit_app.components.page_header import render_page_he
 
 def render_reports_view():
     render_page_header(
-        "📄 Informes y Descargas",
-        "Visualice y descargue los reportes técnicos y de negocio generados por el sistema."
+        titulo="Informes y Descargas",
+        subtitulo="Visualice y descargue los reportes técnicos y de negocio generados por el sistema.",
+        icon_class="bi-file-earmark-text-fill"
     )
     
     informe_path = settings.INFORME_EVALUACION_PATH
@@ -14,9 +15,9 @@ def render_reports_view():
     reglas_path = settings.REGLAS_DT_PATH
     
     tab_resumen, tab_informe, tab_reglas = st.tabs([
-        "📊 Resumen Ejecutivo",
-        "🛠️ Informe Técnico de Evaluación",
-        "🌳 Reglas del Árbol de Decisión"
+        "Resumen Ejecutivo",
+        "Informe Técnico de Evaluación",
+        "Reglas del Árbol de Decisión"
     ])
     
     with tab_resumen:
@@ -32,7 +33,12 @@ def render_reports_view():
                 width="stretch"
             )
         else:
-            st.warning("El resumen ejecutivo no ha sido generado aún.")
+            st.markdown(r"""
+            <div style='background-color: #FFF9E6; border-radius: 8px; padding: 15px; border-left: 5px solid #FFC107; color: #856404; display: flex; align-items: center; gap: 8px; margin-bottom: 15px;'>
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+                <span>El resumen ejecutivo no ha sido generado aún. Inicie el pipeline de entrenamiento para crearlo.</span>
+            </div>
+            """, unsafe_allow_html=True)
             
     with tab_informe:
         if informe_path.exists():
@@ -47,7 +53,12 @@ def render_reports_view():
                 width="stretch"
             )
         else:
-            st.warning("El informe de evaluación no ha sido generado aún.")
+            st.markdown(r"""
+            <div style='background-color: #FFF9E6; border-radius: 8px; padding: 15px; border-left: 5px solid #FFC107; color: #856404; display: flex; align-items: center; gap: 8px; margin-bottom: 15px;'>
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+                <span>El informe de evaluación no ha sido generado aún. Inicie el pipeline de entrenamiento para crearlo.</span>
+            </div>
+            """, unsafe_allow_html=True)
             
     with tab_reglas:
         if reglas_path.exists():
@@ -62,4 +73,9 @@ def render_reports_view():
                 width="stretch"
             )
         else:
-            st.warning("Las reglas del árbol no han sido generadas aún.")
+            st.markdown(r"""
+            <div style='background-color: #FFF9E6; border-radius: 8px; padding: 15px; border-left: 5px solid #FFC107; color: #856404; display: flex; align-items: center; gap: 8px; margin-bottom: 15px;'>
+                <i class="bi bi-exclamation-triangle-fill" style="font-size: 1.1rem;"></i>
+                <span>Las reglas del árbol no han sido generadas aún. Inicie el pipeline de entrenamiento para crearlas.</span>
+            </div>
+            """, unsafe_allow_html=True)
