@@ -1,0 +1,10 @@
+{
+    "modelo_seleccionado": "decision_tree",
+    "nombre_modelo": "Decision Tree",
+    "metricas": {
+        "recall_clase_1": 0.9951,
+        "f1_score_clase_1": 0.921,
+        "accuracy": 0.8979,
+        "precision_clase_1": 0.8572
+    }
+}

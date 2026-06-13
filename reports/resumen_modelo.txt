@@ -1,0 +1,98 @@
+======================================================================
+INFORME DE EVALUACIÓN DE MODELOS - SISTEMA DE RIESGO ACADÉMICO
+======================================================================
+
+Enfoque Metodológico:
+Se desarrolló un modelo de clasificación supervisada para estimar el riesgo académico de un estudiante en una materia específica, utilizando variables académicas históricas como carrera, materia, nivel, condición de repetición, PPA y PPAC. La variable objetivo fue construida a partir de la nota final, considerando como riesgo académico las notas menores a 51. Se entrenaron modelos de Regresión Logística, Árbol de Decisión y Random Forest, seleccionando Random Forest como modelo principal debido a su estabilidad y capacidad para manejar relaciones no lineales entre variables.
+
+----------------------------------------------------------------------
+TABLA COMPARATIVA DE MÉTRICAS:
+----------------------------------------------------------------------
+             Modelo  Accuracy  Precision (Clase 1 - Riesgo)  Recall (Clase 1 - Riesgo)  F1-Score (Clase 1 - Riesgo)
+Logistic Regression    0.8812                        0.8654                     0.9544                       0.9077
+      Decision Tree    0.8919                        0.8585                     0.9859                       0.9178
+      Random Forest    0.8416                        0.8688                     0.8731                       0.8710
+
+----------------------------------------------------------------------
+DETALLE DE EVALUACIÓN POR MODELO:
+----------------------------------------------------------------------
+Modelo: Logistic Regression
+Reporte de Clasificación:
+              precision    recall  f1-score   support
+
+  Sin Riesgo       0.91      0.77      0.83       764
+      Riesgo       0.87      0.95      0.91      1206
+
+    accuracy                           0.88      1970
+   macro avg       0.89      0.86      0.87      1970
+weighted avg       0.88      0.88      0.88      1970
+
+Matriz de Confusión:
+  [TN: 585  FP: 179]
+  [FN: 55  TP: 1151]
+
+  Interpretación de la Matriz:
+    - Estudiantes sin riesgo correctamente predichos (Verdaderos Negativos): 585
+    - Estudiantes en riesgo omitidos por el modelo (Falsos Negativos): 55  <-- ¡CRÍTICO!
+    - Estudiantes en riesgo detectados correctamente (Verdaderos Positivos): 1151
+    - Estudiantes sin riesgo falsamente marcados en riesgo (Falsos Positivos): 179
+
+======================================================================
+
+Modelo: Decision Tree
+Reporte de Clasificación:
+              precision    recall  f1-score   support
+
+  Sin Riesgo       0.97      0.74      0.84       764
+      Riesgo       0.86      0.99      0.92      1206
+
+    accuracy                           0.89      1970
+   macro avg       0.91      0.86      0.88      1970
+weighted avg       0.90      0.89      0.89      1970
+
+Matriz de Confusión:
+  [TN: 568  FP: 196]
+  [FN: 17  TP: 1189]
+
+  Interpretación de la Matriz:
+    - Estudiantes sin riesgo correctamente predichos (Verdaderos Negativos): 568
+    - Estudiantes en riesgo omitidos por el modelo (Falsos Negativos): 17  <-- ¡CRÍTICO!
+    - Estudiantes en riesgo detectados correctamente (Verdaderos Positivos): 1189
+    - Estudiantes sin riesgo falsamente marcados en riesgo (Falsos Positivos): 196
+
+======================================================================
+
+Modelo: Random Forest
+Reporte de Clasificación:
+              precision    recall  f1-score   support
+
+  Sin Riesgo       0.80      0.79      0.80       764
+      Riesgo       0.87      0.87      0.87      1206
+
+    accuracy                           0.84      1970
+   macro avg       0.83      0.83      0.83      1970
+weighted avg       0.84      0.84      0.84      1970
+
+Matriz de Confusión:
+  [TN: 605  FP: 159]
+  [FN: 153  TP: 1053]
+
+  Interpretación de la Matriz:
+    - Estudiantes sin riesgo correctamente predichos (Verdaderos Negativos): 605
+    - Estudiantes en riesgo omitidos por el modelo (Falsos Negativos): 153  <-- ¡CRÍTICO!
+    - Estudiantes en riesgo detectados correctamente (Verdaderos Positivos): 1053
+    - Estudiantes sin riesgo falsamente marcados en riesgo (Falsos Positivos): 159
+
+======================================================================
+
+----------------------------------------------------------------------
+SELECCIÓN DEL MEJOR MODELO:
+----------------------------------------------------------------------
+El mejor modelo según métricas de prueba es: Decision Tree
+  - Recall alcanzado para Clase 1 (Riesgo): 0.9859
+  - F1-Score alcanzado para Clase 1: 0.9178
+
+Justificación de Arquitectura:
+1. Random Forest Classifier: Se selecciona como el MODELO PRINCIPAL FINAL. Al ser un ensamble de árboles, reduce el sobreajuste y captura complejas relaciones no lineales entre los promedios (PPA, PPAC) y la dificultad relativa de las materias.
+2. Decision Tree Classifier: Se mantiene como MODELO EXPLICATIVO. Su estructura en árbol de profundidad moderada permite extraer reglas de decisión simples e interpretables para coordinadores académicos.
+3. Logistic Regression: Se utiliza como MODELO BASE de comparación estadística lineal.

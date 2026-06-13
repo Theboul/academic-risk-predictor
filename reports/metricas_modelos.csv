@@ -1,0 +1,7 @@
+Modelo,Accuracy Test,Accuracy Train,Precision Test (Riesgo),Recall Test (Riesgo),Recall Train (Riesgo),F1-Score Test (Riesgo),F1-Score Train (Riesgo),ROC-AUC Test,Falsos Negativos (Test),CV Recall Mean,CV Recall Std
+Logistic Regression,0.8939,0.8898,0.8735,0.9621,0.9601,0.9157,0.9147,0.9395,46,0.9575,0.0054
+Decision Tree,0.8979,0.8962,0.8572,0.9951,0.995,0.921,0.9219,0.9262,6,0.9983,0.0021
+Random Forest,0.8944,0.8935,0.8736,0.9629,0.9678,0.9161,0.918,0.935,45,0.974,0.0039
+Logistic Regression (Sin Repitencia),0.7829,0.7841,0.8517,0.7716,0.7767,0.8097,0.8159,0.8722,277,0.7747,0.0141
+Decision Tree (Sin Repitencia),0.7361,0.7689,0.8174,0.7197,0.736,0.7655,0.7969,0.8212,340,0.7497,0.034
+Random Forest (Sin Repitencia),0.7819,0.8089,0.8427,0.7815,0.7988,0.8109,0.8374,0.8613,265,0.7622,0.0231

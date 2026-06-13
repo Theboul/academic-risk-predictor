@@ -1,0 +1,25 @@
+|--- repite_materia_binaria <= 0.50
+|   |--- class: 0
+|--- repite_materia_binaria >  0.50
+|   |--- ppac <= 29.50
+|   |   |--- ppac <= 18.50
+|   |   |   |--- nivel_materia <= 3.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- nivel_materia >  3.50
+|   |   |   |   |--- class: 1
+|   |   |--- ppac >  18.50
+|   |   |   |--- codigo_materia_FIS100 <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- codigo_materia_FIS100 >  0.50
+|   |   |   |   |--- class: 1
+|   |--- ppac >  29.50
+|   |   |--- ppac <= 39.50
+|   |   |   |--- codigo_materia_MAT101 <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- codigo_materia_MAT101 >  0.50
+|   |   |   |   |--- class: 1
+|   |   |--- ppac >  39.50
+|   |   |   |--- codigo_materia_INF221 <= 0.50
+|   |   |   |   |--- class: 1
+|   |   |   |--- codigo_materia_INF221 >  0.50
+|   |   |   |   |--- class: 0
